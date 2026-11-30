@@ -2,10 +2,13 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Hole extends CommonObject {
+import java.util.List;
+
+public class Hole extends GameObject {
 
     public Hole(Point2D position){
         super(position);
+        restoreCommonProperties();
     }
 
     @Override
@@ -18,24 +21,24 @@ public class Hole extends CommonObject {
         return 10;
     }
 
-
     @Override
-    public boolean winCondition() {
-        return false;
+    public void restoreCommonProperties() {
+        setTangible(true);
+        setMovable(false);
+        setWinCon(false);
+        setDeathCon(true);
     }
 
     @Override
-    public boolean deathCondition() {
-        return true;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return false;
+    public void react(){
+        List<GameObject> gameObjectList = ObjsAt(getPosition());
+        for(GameObject obj : gameObjectList){
+            if(obj instanceof Box){
+                obj.setUsable(false);
+                this.setUsable(false);
+                this.setDeathCon(false);
+            }
+        }
+        super.react();
     }
 }

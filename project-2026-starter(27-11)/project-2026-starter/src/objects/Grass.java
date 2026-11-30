@@ -2,10 +2,11 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Grass extends CommonObject {
+public class Grass extends GameObject {
 
     public Grass(Point2D position) {
         super(position);
+        restoreCommonProperties();
     }
 
     @Override
@@ -19,22 +20,10 @@ public class Grass extends CommonObject {
     }
 
     @Override
-    public boolean winCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean deathCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return false;
+    public void restoreCommonProperties() {
+        setMovable(false);
+        setTangible(true);
+        setDeathCon(false);
+        setWinCon(false);
     }
 }

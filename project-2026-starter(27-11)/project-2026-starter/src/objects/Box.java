@@ -2,30 +2,11 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Box extends CommonObject {
+public class Box extends GameObject {
 
     public Box(Point2D position){
         super(position);
-    }
-
-    @Override
-    public boolean winCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean deathCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return false;
+        restoreCommonProperties();
     }
 
     @Override
@@ -36,5 +17,13 @@ public class Box extends CommonObject {
     @Override
     public int getLayer() {
         return 20;
+    }
+
+    @Override
+    public void restoreCommonProperties() {
+        setTangible(true);
+        setMovable(false);
+        setWinCon(false);
+        setDeathCon(false);
     }
 }

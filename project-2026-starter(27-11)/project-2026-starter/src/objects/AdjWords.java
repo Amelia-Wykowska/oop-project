@@ -8,4 +8,6 @@ public abstract class AdjWords extends WordObject{
         super(position);
     }
 
+    public abstract void setAtribute(String objStr);
+
 }

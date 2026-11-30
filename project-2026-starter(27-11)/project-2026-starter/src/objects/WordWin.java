@@ -18,4 +18,13 @@ public class WordWin extends AdjWords {
         return 18;
     }
 
+    @Override
+    public void setAtribute(String objStr) {
+        for(GameObject object : getCurrentRoom().getObjects()){
+            if(object.getName().equals(objStr) && object.isUsable()){
+                object.setWinCon(true);
+            }
+        }
+    }
+
 }

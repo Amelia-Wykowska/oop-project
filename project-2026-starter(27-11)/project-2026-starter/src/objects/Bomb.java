@@ -2,10 +2,11 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Bomb extends CommonObject {
+public class Bomb extends GameObject {
 
     public Bomb(Point2D position) {
         super(position);
+        restoreCommonProperties();
     }
 
     @Override
@@ -19,22 +20,10 @@ public class Bomb extends CommonObject {
     }
 
     @Override
-    public boolean winCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean deathCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return false;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return true;
+    public void restoreCommonProperties() {
+        setTangible(true);
+        setMovable(true);
+        setWinCon(false);
+        setDeathCon(false);
     }
 }

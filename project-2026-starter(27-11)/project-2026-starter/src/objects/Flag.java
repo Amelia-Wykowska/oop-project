@@ -1,11 +1,21 @@
 package objects;
 
+import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Flag extends CommonObject {
+public class Flag extends GameObject {
 
     public Flag(Point2D position){
         super(position);
+        restoreCommonProperties();
+    }
+
+    @Override
+    public void restoreCommonProperties() {
+        setTangible(true);
+        setMovable(true);
+        setWinCon(true);
+        setDeathCon(false);
     }
 
     @Override
@@ -19,22 +29,12 @@ public class Flag extends CommonObject {
     }
 
     @Override
-    public boolean winCondition() {
-        return true;
-    }
-
-    @Override
-    public boolean deathCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return true;
+    public boolean moveAux(Direction d, GameObject obj){
+        if(obj.equals(getCurrentRoom().getPlayer())){
+            obj.setPosition(this.getPosition());
+            return true;
+        } else {
+            return super.moveAux(d, obj);
+        }
     }
 }

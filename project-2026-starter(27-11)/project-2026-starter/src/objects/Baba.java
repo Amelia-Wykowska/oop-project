@@ -3,8 +3,6 @@ package objects;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-import java.util.List;
-
 import pt.iscte.poo.game.GameEngine;
 
 public class Baba extends GameObject {
@@ -14,6 +12,7 @@ public class Baba extends GameObject {
     public Baba(Point2D position, String direction) {
     	super(position);
         this.direction = direction;
+        restoreCommonProperties();
     }
 
     @Override
@@ -26,14 +25,13 @@ public class Baba extends GameObject {
         return 25;
     }
 
-    @Override
-    public boolean isTangible() {
-        return false;
-    }
 
     @Override
-    public boolean isMovable() {
-        return true;
+    public void restoreCommonProperties() {
+        setTangible(true);
+        setMovable(true);
+        setWinCon(false);
+        setDeathCon(false);
     }
 
     @Override

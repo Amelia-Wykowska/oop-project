@@ -1,5 +1,6 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
@@ -13,7 +14,13 @@ public abstract class GameObject implements ImageTile {
 	private Point2D position;
     private Room currentRoom;
 
-	public GameObject(Point2D position) {
+	private boolean winCon;
+    private boolean deathCon;
+    private boolean tangible;
+    private boolean movable;
+    private boolean usable = true;
+
+    public GameObject(Point2D position) {
 		this.position = position;
 	}
 
@@ -33,6 +40,47 @@ public abstract class GameObject implements ImageTile {
         currentRoom = r;
     }
 
+    public boolean getWinCon() {
+        return winCon;
+    }
+
+    public void setWinCon(boolean winCon) {
+        this.winCon = winCon;
+    }
+
+    public boolean getDeathCon() {
+        return deathCon;
+    }
+
+    public void setDeathCon(boolean deathCon) {
+        this.deathCon = deathCon;
+    }
+
+    public boolean getTangible(){
+        return tangible;
+    }
+
+    public void setTangible(boolean tangible) {
+        this.tangible = tangible;
+    }
+
+    public boolean getMovable(){
+        return movable;
+    }
+
+    public void setMovable(boolean movable) {
+        this.movable = movable;
+    }
+
+    public boolean isUsable() {
+        return usable;
+    }
+
+    public void setUsable(boolean usable){
+        this.usable = usable;
+    }
+
+    public abstract void restoreCommonProperties();
 
     //Construção de Objetos
     public static GameObject createObjects(String objectName, String[] strArray){
@@ -61,6 +109,9 @@ public abstract class GameObject implements ImageTile {
             }
             case "wordWin" -> {
                 return new WordWin(point);
+            }
+            case "wordStop" -> {
+                return new WordStop(point);
             }
             default -> throw new IllegalArgumentException();
         }
@@ -98,12 +149,6 @@ public abstract class GameObject implements ImageTile {
         }
     }
 
-
-    //Metodos abstratos para movimento
-    public abstract boolean isTangible();
-
-    public abstract boolean isMovable();
-
     //Metodo auxiliar para ajudar no metodo move
     public Point2D getNextPos(Direction d) {
         return position.plus(d.asVector());
@@ -112,7 +157,7 @@ public abstract class GameObject implements ImageTile {
     //funcao utilizada para encontrar os objetos na posição pos (usa-se para encontrar o objeto interagido a frente do player (baba))
     public List<GameObject> ObjsAt(Point2D pos){
         List<GameObject> neighborObjs = new ArrayList<>();
-        for(GameObject obj : getCurrentRoom().getObjects()){
+        for(GameObject obj : currentRoom.getObjects()){
             if(obj.getPosition().equals(pos)){
                 neighborObjs.add(obj);
             }
@@ -120,47 +165,52 @@ public abstract class GameObject implements ImageTile {
         return neighborObjs;
     }
 
+    public void react(){
+        List<GameObject> gameObjectList = ObjsAt(getPosition());
+        if(this.winCon && gameObjectList.contains(currentRoom.getPlayer())){
+            GameEngine.getInstance().win();
+        }
+        if(this.deathCon){
+            List<GameObject> removed = new ArrayList<>();
+            for(GameObject obj : gameObjectList){
+                if(obj.equals(currentRoom.getPlayer())){
+                    GameEngine.getInstance().defeat();
+                    return;
+                }
+                if(obj.equals(this) || obj instanceof Dirt){
+                    continue;
+                } else {
+                    removed.add(obj);
+                }
+            }
+            currentRoom.getObjects().removeIf(obj -> removed.contains(obj));
+        }
+    }
+
     //metodo auxiliar para o move
     public boolean isInPos(Point2D pos){
         return pos.equals(position);
     }
 
-    public void move(Direction d){
+    public boolean moveAux(Direction d, GameObject obj){
+        move(d);
+        return !isInPos(obj.getNextPos(d));
+    }
+
+    public void move(Direction d) {
 
         Point2D newPos = getNextPos(d); //posicao para onde mover
         GameObject objInFront = ObjsAt(newPos).getLast(); //objeto à frente
 
-        //EM FALTA: Dois objetos WordObject contínuos (ambos sempre moveis intransponiveis) não se podem empurrados
-
-        //se o objeto for imóvel
-        if(!objInFront.isMovable()){
-            //e intangível, nada acontece
-            if(!objInFront.isTangible()){
-                return;
-            } else {
-                //se for tangivel, o objeto a mexer-se fica por cima
-                setPosition(newPos);
-            }
-            //se for MOVEL
+        if (!objInFront.getTangible()) {
+            return;
         } else {
-            //se não tangivel
-            if(!objInFront.isTangible()){
-                //mover objeto para a frente
-                objInFront.move(d);
-                if(!objInFront.isInPos(newPos))
-                    //se o objeto se mexeu(foi contra um objeto imóvel), alterar posicao atual
-                    setPosition(newPos);
-            } else {
-                //se for intangivel (Caso Flag)
-                //se o objeto não for o player, agir como um objeto movél intangivel
-                if(!(this.equals(this.getCurrentRoom().getPlayer()))){
-                    objInFront.move(d);
-                    if(!objInFront.isInPos(newPos)){
-                        setPosition(newPos);
-                    }
-                } else { //caso objeto for player, agir como objeto imóvel tangivel
+            if (objInFront.getMovable()) {
+                if (objInFront.moveAux(d, this)){
                     setPosition(newPos);
                 }
+            } else {
+                setPosition(newPos);
             }
         }
     }

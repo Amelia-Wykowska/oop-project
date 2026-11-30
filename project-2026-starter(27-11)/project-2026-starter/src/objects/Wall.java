@@ -2,10 +2,11 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Wall extends CommonObject {
+public class Wall extends GameObject {
 
     public Wall(Point2D position){
         super(position);
+        restoreCommonProperties();
     }
 
     @Override
@@ -19,22 +20,10 @@ public class Wall extends CommonObject {
     }
 
     @Override
-    public boolean winCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean deathCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return false;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return false;
+    public void restoreCommonProperties() {
+        setTangible(false);
+        setMovable(false);
+        setWinCon(false);
+        setDeathCon(false);
     }
 }
