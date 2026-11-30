@@ -3,7 +3,6 @@ package pt.iscte.poo.game;
 import java.awt.event.KeyEvent;
 import java.io.File;
 
-import objects.Baba;
 import objects.GameObject;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
@@ -16,6 +15,7 @@ public class GameEngine implements Observer {
     private static final String ROOMS_DIRECTORY = "rooms";
 
     private Room currentRoom;
+    private int roomNumber = 0;
     private int lastTickProcessed = 0;
 
     private GameEngine() {
@@ -35,7 +35,10 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
+                currentRoom.defineObjAtributes();
                 getPlayer().move(d);
+                currentRoom.defineObjAtributes();
+                currentRoom.objReactions();
                 updateGUI();
             }
         }
@@ -61,8 +64,25 @@ public class GameEngine implements Observer {
     	return currentRoom;
     }
 
-
     public GameObject getPlayer() {
         return currentRoom.getPlayer();
+    }
+
+    public int getRoomNumber(){
+        return roomNumber;
+    }
+
+    //PARA QUANDO ACABAR OS NÍVEIS, USAR LOADLEVEL NO UPDATE()
+    public boolean loadLevel(int i){
+        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room" + i + ".txt"));
+        return currentRoom != null;
+    }
+
+    public void win(){
+        loadLevel(++roomNumber);
+    }
+
+    public void defeat(){
+        loadLevel(roomNumber);
     }
 }

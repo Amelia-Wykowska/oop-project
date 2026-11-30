@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Scanner;
 
 import objects.GameObject;
+import objects.WordIs;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
@@ -35,7 +36,6 @@ public class Room {
     public List<GameObject> getObjects() {
         return objects;
     }
-    
 
     public static Room readRoom(File f){
         Room r = new Room();
@@ -81,8 +81,27 @@ public class Room {
             fileScanner.close();
         } catch (FileNotFoundException e) {
             System.err.println("Erro na abertura do ficheiro");
+            return null;
         }
         return r;
+    }
+
+    public void defineObjAtributes(){
+        for(GameObject obj : objects){
+            obj.restoreCommonProperties();
+        }
+        for(GameObject obj : objects){
+            if(obj instanceof WordIs wordIs){
+                wordIs.sentenceFormed();
+            }
+        }
+    }
+
+    public void objReactions(){
+        List<GameObject> temp = new ArrayList<>(objects);
+        for(GameObject obj : temp){
+            obj.react();
+        }
     }
 
     public GameObject getPlayer() {
