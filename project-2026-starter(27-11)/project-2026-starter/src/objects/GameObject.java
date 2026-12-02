@@ -1,6 +1,5 @@
 package objects;
 
-import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.gui.ImageTile;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
@@ -14,11 +13,6 @@ public abstract class GameObject implements ImageTile {
 	private Point2D position;
     private Room currentRoom;
 
-	private boolean winCon;
-    private boolean deathCon;
-    private boolean tangible;
-    private boolean movable;
-    private boolean usable = true;
 
     public GameObject(Point2D position) {
 		this.position = position;
@@ -39,48 +33,6 @@ public abstract class GameObject implements ImageTile {
     public void setCurrentRoom(Room r) {
         currentRoom = r;
     }
-
-    public boolean getWinCon() {
-        return winCon;
-    }
-
-    public void setWinCon(boolean winCon) {
-        this.winCon = winCon;
-    }
-
-    public boolean getDeathCon() {
-        return deathCon;
-    }
-
-    public void setDeathCon(boolean deathCon) {
-        this.deathCon = deathCon;
-    }
-
-    public boolean getTangible(){
-        return tangible;
-    }
-
-    public void setTangible(boolean tangible) {
-        this.tangible = tangible;
-    }
-
-    public boolean getMovable(){
-        return movable;
-    }
-
-    public void setMovable(boolean movable) {
-        this.movable = movable;
-    }
-
-    public boolean isUsable() {
-        return usable;
-    }
-
-    public void setUsable(boolean usable){
-        this.usable = usable;
-    }
-
-    public abstract void restoreCommonProperties();
 
     //Construção de Objetos
     public static GameObject createObjects(String objectName, String[] strArray){
@@ -117,7 +69,7 @@ public abstract class GameObject implements ImageTile {
         }
     }
 
-    public static GameObject createChar(String objectName, String[] strArray){
+    public static Baba createPlayer(String objectName, String[] strArray){
         Point2D point = new Point2D(Integer.parseInt(strArray[1]), Integer.parseInt(strArray[2]));
 
         switch(objectName){
@@ -165,28 +117,6 @@ public abstract class GameObject implements ImageTile {
         return neighborObjs;
     }
 
-    public void react(){
-        List<GameObject> gameObjectList = ObjsAt(getPosition());
-        if(this.winCon && gameObjectList.contains(currentRoom.getPlayer())){
-            GameEngine.getInstance().win();
-        }
-        if(this.deathCon){
-            List<GameObject> removed = new ArrayList<>();
-            for(GameObject obj : gameObjectList){
-                if(obj.equals(currentRoom.getPlayer())){
-                    GameEngine.getInstance().defeat();
-                    return;
-                }
-                if(obj.equals(this) || obj instanceof Dirt){
-                    continue;
-                } else {
-                    removed.add(obj);
-                }
-            }
-            currentRoom.getObjects().removeIf(obj -> removed.contains(obj));
-        }
-    }
-
     //metodo auxiliar para o move
     public boolean isInPos(Point2D pos){
         return pos.equals(position);
@@ -200,18 +130,21 @@ public abstract class GameObject implements ImageTile {
     public void move(Direction d) {
 
         Point2D newPos = getNextPos(d); //posicao para onde mover
-        GameObject objInFront = ObjsAt(newPos).getLast(); //objeto à frente
+        GameObject objInFront = ObjsAt(newPos).getLast();//objeto à frente
 
-        if (!objInFront.getTangible()) {
-            return;
-        } else {
-            if (objInFront.getMovable()) {
-                if (objInFront.moveAux(d, this)){
+        if(objInFront instanceof Movement movement){
+            if(movement.canBePushedBy(this)){
+                if(objInFront.moveAux(d, this)){
                     setPosition(newPos);
                 }
-            } else {
-                setPosition(newPos);
             }
+            if(!movement.blocks(this)){
+                setPosition(getNextPos(d));
+            }
+        } else {
+            setPosition(getNextPos(d));
         }
+
+
     }
 }

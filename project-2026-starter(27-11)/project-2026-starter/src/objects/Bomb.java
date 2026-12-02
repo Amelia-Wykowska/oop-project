@@ -2,11 +2,10 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Bomb extends GameObject {
+public class Bomb extends GameObject implements Movement, Reactive{
 
     public Bomb(Point2D position) {
         super(position);
-        restoreCommonProperties();
     }
 
     @Override
@@ -20,10 +19,17 @@ public class Bomb extends GameObject {
     }
 
     @Override
-    public void restoreCommonProperties() {
-        setTangible(true);
-        setMovable(true);
-        setWinCon(false);
-        setDeathCon(false);
+    public boolean blocks(GameObject object) {
+        return true;
+    }
+
+    @Override
+    public boolean canBePushedBy(GameObject object) {
+        return true;
+    }
+
+    @Override
+    public void reaction() {
+        //later
     }
 }

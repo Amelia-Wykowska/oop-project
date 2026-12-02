@@ -1,21 +1,12 @@
 package objects;
 
-import pt.iscte.poo.utils.Direction;
+import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Point2D;
 
-public class Flag extends GameObject {
+public class Flag extends GameObject implements Movement, Reactive{
 
     public Flag(Point2D position){
         super(position);
-        restoreCommonProperties();
-    }
-
-    @Override
-    public void restoreCommonProperties() {
-        setTangible(true);
-        setMovable(true);
-        setWinCon(true);
-        setDeathCon(false);
     }
 
     @Override
@@ -29,12 +20,23 @@ public class Flag extends GameObject {
     }
 
     @Override
-    public boolean moveAux(Direction d, GameObject obj){
-        if(obj.equals(getCurrentRoom().getPlayer())){
-            obj.setPosition(this.getPosition());
-            return true;
-        } else {
-            return super.moveAux(d, obj);
+    public boolean blocks(GameObject object) {
+        return !object.equals(getCurrentRoom().getPlayer());
+    }
+
+    @Override
+    public boolean canBePushedBy(GameObject object) {
+        return !object.equals(getCurrentRoom().getPlayer());
+    }
+
+    private boolean trigger() {
+        return getPosition().equals(getCurrentRoom().getPlayer().getPosition());
+    }
+
+    @Override
+    public void reaction() {
+        if(trigger()){
+            GameEngine.getInstance().win();
         }
     }
 }

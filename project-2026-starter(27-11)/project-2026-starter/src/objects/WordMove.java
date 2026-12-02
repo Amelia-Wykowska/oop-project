@@ -20,9 +20,9 @@ public class WordMove extends AdjWords {
 
     @Override
     public void setAtribute(String objStr) {
-        for(GameObject object : getCurrentRoom().getObjects()){
-            if(object.getName().equals(objStr) && object.isUsable()){
-                object.setMovable(true);
+        for(GameObject obj : getCurrentRoom().getObjects()){
+            if(obj instanceof AffectedBySentences affected){
+                affected.setMove(true);
             }
         }
     }

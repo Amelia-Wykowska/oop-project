@@ -5,7 +5,7 @@ import pt.iscte.poo.utils.Point2D;
 
 import java.util.List;
 
-public class WordIs extends WordObject {
+public class WordIs extends WordObject implements Reactive {
 
     public WordIs(Point2D position){
         super(position);
@@ -19,17 +19,6 @@ public class WordIs extends WordObject {
     @Override
     public int getLayer() {
         return 18;
-    }
-
-
-    //Tentativa de verificar se as frases são válidas
-
-    public boolean verticalSentenceFormed(){
-        return this.ObjsAt(this.getNextPos(Direction.UP)).getLast() instanceof NameWords && this.ObjsAt(this.getNextPos(Direction.DOWN)).getLast() instanceof AdjWords;
-    }
-
-    public boolean horizontalSentenceFormed(){
-        return this.ObjsAt(this.getNextPos(Direction.LEFT)).getLast() instanceof NameWords && this.ObjsAt(this.getNextPos(Direction.RIGHT)).getLast() instanceof AdjWords;
     }
 
     public void sentenceFormed(){
@@ -67,9 +56,11 @@ public class WordIs extends WordObject {
     }
 
     private boolean differentType(WordObject wo1, WordObject wo2){
-        return ((wo1 instanceof NameWords && wo2 instanceof AdjWords)
-         || (wo2 instanceof NameWords && wo1 instanceof AdjWords));
+        return ((wo1 instanceof NameWords && wo2 instanceof AdjWords));
     }
 
-
+    @Override
+    public void reaction() {
+        sentenceFormed();
+    }
 }

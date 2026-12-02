@@ -2,8 +2,11 @@ package pt.iscte.poo.game;
 
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.util.List;
 
+import objects.AffectedBySentences;
 import objects.GameObject;
+import objects.Reactive;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -35,10 +38,12 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
-                currentRoom.defineObjAtributes();
+                objReact();
                 getPlayer().move(d);
-                currentRoom.defineObjAtributes();
-                currentRoom.objReactions();
+                objReact();
+                updateGUI();
+            } else if (k == KeyEvent.VK_R){
+                defeat();
                 updateGUI();
             }
         }
@@ -72,6 +77,10 @@ public class GameEngine implements Observer {
         return roomNumber;
     }
 
+    public int getLastTickProcessed(){
+        return lastTickProcessed;
+    }
+
     //PARA QUANDO ACABAR OS NÍVEIS, USAR LOADLEVEL NO UPDATE()
     public boolean loadLevel(int i){
         currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room" + i + ".txt"));
@@ -84,5 +93,13 @@ public class GameEngine implements Observer {
 
     public void defeat(){
         loadLevel(roomNumber);
+    }
+
+    private void objReact(){
+        for(GameObject obj : getCurrentRoom().getObjects()){
+            if(obj instanceof Reactive reactive){
+                reactive.reaction();
+            }
+        }
     }
 }

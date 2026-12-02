@@ -6,15 +6,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
+import objects.Baba;
 import objects.GameObject;
-import objects.WordIs;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
 
     private List<GameObject> objects;	// lista de ImageTiles foi alterada para lista de ObjBuilders p/ usar os metodos
     private String roomName;
-    private GameObject player;
+    private Baba player;
 
     public Room() {
         objects = new ArrayList<>();
@@ -72,7 +72,7 @@ public class Room {
                 String objectLine = fileScanner.nextLine();
                 String[] objAtributes = objectLine.split(",");
                 if(objAtributes[0].equals("baba")){
-                    r.addObject(r.player = GameObject.createChar(objAtributes[0], objAtributes));
+                    r.addObject(r.player = (Baba) GameObject.createPlayer(objAtributes[0], objAtributes));
                 } else {
                     r.addObject(GameObject.createObjects(objAtributes[0], objAtributes));
                 }
@@ -86,25 +86,7 @@ public class Room {
         return r;
     }
 
-    public void defineObjAtributes(){
-        for(GameObject obj : objects){
-            obj.restoreCommonProperties();
-        }
-        for(GameObject obj : objects){
-            if(obj instanceof WordIs wordIs){
-                wordIs.sentenceFormed();
-            }
-        }
-    }
-
-    public void objReactions(){
-        List<GameObject> temp = new ArrayList<>(objects);
-        for(GameObject obj : temp){
-            obj.react();
-        }
-    }
-
-    public GameObject getPlayer() {
+    public Baba getPlayer() {
         return player;
     }
 
