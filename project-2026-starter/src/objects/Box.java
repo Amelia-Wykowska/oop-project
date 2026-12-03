@@ -1,31 +1,30 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Point2D;
 
-public class Box extends CommonObject {
+public class Box extends AffectedBySentences implements Movement, Reactive, Coverable{
+
+    private boolean usable = true;
 
     public Box(Point2D position){
         super(position);
+        setDefaultSettings();
     }
 
     @Override
-    public boolean winCondition() {
-        return false;
+    public void setDefaultSettings() {
+        setMove(false);
+        setStop(false);
+        setWin(false);
     }
 
-    @Override
-    public boolean deathCondition() {
-        return false;
+    public boolean isUsable() {
+        return usable;
     }
 
-    @Override
-    public boolean isTangible() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return false;
+    public void setUsable(boolean usable) {
+        this.usable = usable;
     }
 
     @Override
@@ -35,6 +34,29 @@ public class Box extends CommonObject {
 
     @Override
     public int getLayer() {
-        return 20;
+        return 17;
+    }
+    
+    @Override
+    public void setCover(boolean cover) {
+    	setUsable(!cover);
+    }
+
+    @Override
+    public boolean blocks(GameObject object) {
+        return (isStop() || isMove()) && isUsable();
+    }
+
+    @Override
+    public boolean canBePushedBy(GameObject object) {
+        return isMove() && isUsable();
+    }
+
+    @Override
+    public void reaction() {
+        if(isWin() && getPosition().equals(getCurrentRoom().getPlayer().getPosition()) && isUsable()){
+            GameEngine.getInstance().win();
+        }
+        setDefaultSettings();
     }
 }

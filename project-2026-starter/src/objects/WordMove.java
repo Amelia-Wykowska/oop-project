@@ -18,4 +18,13 @@ public class WordMove extends AdjWords {
         return 18;
     }
 
+    @Override
+    public void setAtribute(String objStr) {
+        for(GameObject obj : getCurrentRoom().getObjects()){
+            if(obj instanceof AffectedBySentences affected){
+                affected.setMove(true);
+            }
+        }
+    }
+
 }

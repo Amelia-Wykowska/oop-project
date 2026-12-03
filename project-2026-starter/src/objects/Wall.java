@@ -2,7 +2,7 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Wall extends CommonObject {
+public class Wall extends GameObject implements Movement {
 
     public Wall(Point2D position){
         super(position);
@@ -19,22 +19,12 @@ public class Wall extends CommonObject {
     }
 
     @Override
-    public boolean winCondition() {
-        return false;
+    public boolean blocks(GameObject object) {
+        return true;
     }
 
     @Override
-    public boolean deathCondition() {
-        return false;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return false;
-    }
-
-    @Override
-    public boolean isMovable() {
+    public boolean canBePushedBy(GameObject object) {
         return false;
     }
 }

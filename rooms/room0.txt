@@ -17,8 +17,11 @@ XXXXXXXXXXXXXXXXXXXXX
 
 baba,2,3,r
 box,6,5
+bomb,6,7
+rock,17,12
 box,12,9
 flag,18,12
+acid,5,7
 wordBox,2,10
 wordIs,3,10
 wordMove,4,8

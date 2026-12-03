@@ -1,8 +1,14 @@
 package objects;
 
+import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Point2D;
 
-public class Hole extends CommonObject {
+import java.util.ArrayList;
+import java.util.List;
+
+public class Hole extends GameObject implements Reactive {
+
+    private boolean usable = true;
 
     public Hole(Point2D position){
         super(position);
@@ -18,24 +24,30 @@ public class Hole extends CommonObject {
         return 10;
     }
 
+    private boolean trigger() {
+        return ObjsAt(getPosition()).size() > 2 && usable;
+    }
 
-    @Override
-    public boolean winCondition() {
-        return false;
+    private void setUsable(boolean usable){
+        this.usable = usable;
     }
 
     @Override
-    public boolean deathCondition() {
-        return true;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return true;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return false;
+    public void reaction() {
+        if(trigger()){
+            List<GameObject> temp = new ArrayList<>(ObjsAt(getPosition()));
+            for(GameObject obj : temp){
+                if(obj.equals(getCurrentRoom().getPlayer())){
+                    GameEngine.getInstance().defeat();
+                } 
+                if (obj instanceof Coverable cover){
+                    this.setUsable(false);
+                    cover.setCover(true);
+                }
+                if (obj instanceof Droppable) {
+                 getCurrentRoom().removeObject(obj);
+                }
+            }
+        }
     }
 }

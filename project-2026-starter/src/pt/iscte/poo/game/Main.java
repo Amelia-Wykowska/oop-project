@@ -9,7 +9,6 @@ public class Main {
 		gui.setStatusMessage("Good luck!");
 		gui.registerObserver(GameEngine.getInstance());
 		gui.go();
-		
 	}
 	
 }

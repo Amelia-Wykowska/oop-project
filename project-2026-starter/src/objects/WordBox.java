@@ -6,6 +6,7 @@ public class WordBox extends NameWords {
 
     public WordBox(Point2D position){
         super(position);
+        super.setObjName("box");
     }
 
     @Override

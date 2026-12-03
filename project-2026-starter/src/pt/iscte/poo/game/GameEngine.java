@@ -2,8 +2,13 @@ package pt.iscte.poo.game;
 
 import java.awt.event.KeyEvent;
 import java.io.File;
+import java.util.List;
+import java.util.ArrayList;
 
-import objects.Baba;
+import objects.AffectedBySentences;
+import objects.GameObject;
+import objects.Reactive;
+import objects.Tickable;
 import pt.iscte.poo.gui.ImageGUI;
 import pt.iscte.poo.observer.Observed;
 import pt.iscte.poo.observer.Observer;
@@ -15,6 +20,7 @@ public class GameEngine implements Observer {
     private static final String ROOMS_DIRECTORY = "rooms";
 
     private Room currentRoom;
+    private int roomNumber = 0;
     private int lastTickProcessed = 0;
 
     private GameEngine() {
@@ -34,19 +40,34 @@ public class GameEngine implements Observer {
 
             if (k == KeyEvent.VK_LEFT || k == KeyEvent.VK_RIGHT || k == KeyEvent.VK_UP || k == KeyEvent.VK_DOWN) {
                 Direction d = Direction.directionFor(k);
+                objReact();
                 getPlayer().move(d);
+                objReact();
+                updateGUI();
+            } else if (k == KeyEvent.VK_R){
+                defeat();
                 updateGUI();
             }
         }
         int t = ImageGUI.getInstance().getTicks();
-        while (lastTickProcessed < t) {
-            processTick();
+        if(lastTickProcessed < t) {
+	        while (lastTickProcessed < t) {
+	            processTick();
+	        }
+	        updateGUI();
         }
         ImageGUI.getInstance().update();
     }
 
     private void processTick() {
         lastTickProcessed++;
+    	if(currentRoom.equals(null))
+    		return;
+    	for(GameObject obj : new ArrayList<>(currentRoom.getObjects())) {
+    		if(obj instanceof Tickable tickable) {
+    			tickable.onTick(lastTickProcessed);
+    		}
+    	}
     }
 
     public void updateGUI() {
@@ -60,8 +81,37 @@ public class GameEngine implements Observer {
     	return currentRoom;
     }
 
-
-    public Baba getPlayer() {
+    public GameObject getPlayer() {
         return currentRoom.getPlayer();
+    }
+
+    public int getRoomNumber(){
+        return roomNumber;
+    }
+
+    public int getLastTickProcessed(){
+        return lastTickProcessed;
+    }
+
+    //PARA QUANDO ACABAR OS NÍVEIS, USAR LOADLEVEL NO UPDATE()
+    public boolean loadLevel(int i){
+        currentRoom = Room.readRoom(new File(ROOMS_DIRECTORY + "/room" + i + ".txt"));
+        return currentRoom != null;
+    }
+
+    public void win(){
+        loadLevel(++roomNumber);
+    }
+
+    public void defeat(){
+        loadLevel(roomNumber);
+    }
+
+    private void objReact(){
+        for(GameObject obj : getCurrentRoom().getObjects()){
+            if(obj instanceof Reactive reactive){
+                reactive.reaction();
+            }
+        }
     }
 }

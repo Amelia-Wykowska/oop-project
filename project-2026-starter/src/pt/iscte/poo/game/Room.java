@@ -6,8 +6,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Scanner;
 
-import objects.*;
-import pt.iscte.poo.gui.ImageTile;
+import objects.Baba;
+import objects.GameObject;
 import pt.iscte.poo.utils.Point2D;
 
 public class Room {
@@ -36,8 +36,7 @@ public class Room {
     public List<GameObject> getObjects() {
         return objects;
     }
-    
-    
+
     public static Room readRoom(File f){
         Room r = new Room();
         r.setName(f.getName());
@@ -58,7 +57,6 @@ public class Room {
                     String charAtJ = String.valueOf(mapLine.charAt(j));
 
                     //Faz chão primeiro
-                    if(!charAtJ.equals("X"))
                         r.addObject(GameObject.createTerrain(" ", point));
 
                     //colocar elementos de decoração depois
@@ -73,16 +71,17 @@ public class Room {
             while(fileScanner.hasNext()){
                 String objectLine = fileScanner.nextLine();
                 String[] objAtributes = objectLine.split(",");
-                if(objAtributes[0].equals("baba")) {
-                	r.addObject(r.player = (Baba) GameObject.createChar(objAtributes[0], objAtributes));
+                if(objAtributes[0].equals("baba")){
+                    r.addObject(r.player = (Baba) GameObject.createPlayer(objAtributes[0], objAtributes));
                 } else {
-                	r.addObject(GameObject.createObjects(objAtributes[0], objAtributes));
+                    r.addObject(GameObject.createObjects(objAtributes[0], objAtributes));
                 }
             }
 
             fileScanner.close();
         } catch (FileNotFoundException e) {
             System.err.println("Erro na abertura do ficheiro");
+            return null;
         }
         return r;
     }
@@ -91,4 +90,8 @@ public class Room {
         return player;
     }
     
+    public void removeObject(GameObject object) {
+    	objects.remove(object);
+    }
+
 }

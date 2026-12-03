@@ -3,10 +3,6 @@ package objects;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-import java.util.List;
-
-import pt.iscte.poo.game.GameEngine;
-
 public class Baba extends GameObject {
 
     private String direction;
@@ -24,16 +20,6 @@ public class Baba extends GameObject {
     @Override
     public int getLayer() {
         return 25;
-    }
-
-    @Override
-    public boolean isTangible() {
-        return false;
-    }
-
-    @Override
-    public boolean isMovable() {
-        return true;
     }
 
     @Override
