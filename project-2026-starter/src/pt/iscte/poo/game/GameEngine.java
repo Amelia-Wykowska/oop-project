@@ -42,6 +42,7 @@ public class GameEngine implements Observer {
                 Direction d = Direction.directionFor(k);
                 objReact();
                 getPlayer().move(d);
+                returnDefaultValues();
                 objReact();
                 updateGUI();
             } else if (k == KeyEvent.VK_R){
@@ -50,22 +51,18 @@ public class GameEngine implements Observer {
             }
         }
         int t = ImageGUI.getInstance().getTicks();
-        if(lastTickProcessed < t) {
-	        while (lastTickProcessed < t) {
-	            processTick();
-	        }
-	        updateGUI();
+        while (lastTickProcessed < t) {
+	    	processTick();
         }
+	    updateGUI();
         ImageGUI.getInstance().update();
     }
 
     private void processTick() {
         lastTickProcessed++;
-    	if(currentRoom.equals(null))
-    		return;
     	for(GameObject obj : new ArrayList<>(currentRoom.getObjects())) {
     		if(obj instanceof Tickable tickable) {
-    			tickable.onTick(lastTickProcessed);
+    			tickable.onTick();
     		}
     	}
     }
@@ -108,9 +105,18 @@ public class GameEngine implements Observer {
     }
 
     private void objReact(){
-        for(GameObject obj : getCurrentRoom().getObjects()){
+        List<GameObject> temp = new ArrayList<>(getCurrentRoom().getObjects());
+        for(GameObject obj : temp){
             if(obj instanceof Reactive reactive){
                 reactive.reaction();
+            }
+        }
+    }
+
+    private void returnDefaultValues(){
+        for(GameObject obj : getCurrentRoom().getObjects()){
+            if(obj instanceof AffectedBySentences affected){
+                affected.setDefaultSettings();
             }
         }
     }

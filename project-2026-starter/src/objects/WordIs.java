@@ -5,7 +5,7 @@ import pt.iscte.poo.utils.Point2D;
 
 import java.util.List;
 
-public class WordIs extends WordObject implements Reactive, Droppable {
+public class WordIs extends WordObject implements Reactive {
 
     public WordIs(Point2D position){
         super(position);

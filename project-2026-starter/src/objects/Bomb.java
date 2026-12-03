@@ -6,10 +6,10 @@ import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Direction;
 import pt.iscte.poo.utils.Point2D;
 
-public class Bomb extends GameObject implements Movement, Reactive, Tickable, Droppable{
+public class Bomb extends GameObject implements Movement, Reactive, Tickable{
 	
 	private static final int FUSETICKS = 10;
-	private int ticksLeft = -1;
+	private int activationTime = -1;
 
     public Bomb(Point2D position) {
         super(position);
@@ -41,45 +41,51 @@ public class Bomb extends GameObject implements Movement, Reactive, Tickable, Dr
     }
 
 	@Override
-	public void onTick(int tick) {
-		if(ticksLeft < 0)
+	public void onTick() {
+		if(activationTime < 0)
 			return;
-		ticksLeft--;
-		if(ticksLeft == 0)
+		activationTime--;
+		if(activationTime == 0)
 			explode();
 	}
     
-	private void explode() {
-		List<Point2D> points = this.getPosition().getWideNeighbourhoodPoints();
-		for(Point2D p : points) {
-			for(GameObject obj : ObjsAt(p)) {
-				if(obj instanceof Wall) {
-					getCurrentRoom().removeObject(obj);
-					getCurrentRoom().addObject(new CrackedWall(p));
-				}
-				if (obj instanceof Baba) {
-					GameEngine.getInstance().defeat();
-				}
-				if(!(obj instanceof Dirt)) {
-					getCurrentRoom().removeObject(obj);
-				}
-			}
-		}
-		getCurrentRoom().removeObject(this);
+	public void explode(){
+        List<Point2D> surroundPos = getPosition().getWideNeighbourhoodPoints();
+        surroundPos.add(getPosition());
+        for(Point2D pos : surroundPos){
+            if(pos.equals(getCurrentRoom().getPlayer().getPosition())){
+                GameEngine.getInstance().defeat();
+            } else {
+                for(GameObject obj : ObjsAt(pos)){
+                    if(obj instanceof Wall){
+                        getCurrentRoom().removeObject(obj);
+                        getCurrentRoom().addObject(new CrackedWall(pos));
+                    }
+                    if(!(obj instanceof Dirt || obj instanceof Hole)){
+                        if(obj instanceof UtilitySwitch utilitySwitch){
+                            if(utilitySwitch.isUsable()){
+                                getCurrentRoom().removeObject(obj);
+                            }
+                        } else {
+                            getCurrentRoom().removeObject(obj);
+                        }
+                    }
+                }
+            }
+        }
+    }
+	
+	@Override
+	public boolean moveAux(Direction d, GameObject obj) {
+		if(obj.equals(getCurrentRoom().getPlayer()))
+			lightFuse();
+		return super.moveAux(d, obj);
 	}
 
-	@Override
-	public void move(Direction d) {
-		Point2D positionBefore = getPosition();
-		super.move(d);
-		if(!(positionBefore.equals(getPosition()))) {
-			lightFuse();
-		}
-	}
 	
 	public void lightFuse() {
-		if(ticksLeft < 0)
-			ticksLeft = FUSETICKS;
+		if(activationTime < 0)
+			activationTime = FUSETICKS;
 	}
     
 }

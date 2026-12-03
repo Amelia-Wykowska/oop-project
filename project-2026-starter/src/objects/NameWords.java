@@ -2,7 +2,7 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public abstract class NameWords extends WordObject implements Droppable{
+public abstract class NameWords extends WordObject{
 
     private String objName;
 

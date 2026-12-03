@@ -2,7 +2,7 @@ package objects;
 
 import pt.iscte.poo.utils.Point2D;
 
-public class Acid extends GameObject implements Movement, Droppable {
+public class Acid extends GameObject implements Movement {
 
 	
 	public Acid(Point2D position) {

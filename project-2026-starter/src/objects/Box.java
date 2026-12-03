@@ -3,7 +3,7 @@ package objects;
 import pt.iscte.poo.game.GameEngine;
 import pt.iscte.poo.utils.Point2D;
 
-public class Box extends AffectedBySentences implements Movement, Reactive, Coverable{
+public class Box extends AffectedBySentences implements Movement, Reactive, Cover, UtilitySwitch {
 
     private boolean usable = true;
 
@@ -19,13 +19,6 @@ public class Box extends AffectedBySentences implements Movement, Reactive, Cove
         setWin(false);
     }
 
-    public boolean isUsable() {
-        return usable;
-    }
-
-    public void setUsable(boolean usable) {
-        this.usable = usable;
-    }
 
     @Override
     public String getName() {
@@ -37,9 +30,15 @@ public class Box extends AffectedBySentences implements Movement, Reactive, Cove
         return 17;
     }
     
-    @Override
-    public void setCover(boolean cover) {
-    	setUsable(!cover);
+    
+	@Override
+	public void toggleUtility() {
+		usable = false;
+	}
+	
+	@Override
+    public boolean isUsable() {
+        return usable;
     }
 
     @Override
@@ -59,4 +58,5 @@ public class Box extends AffectedBySentences implements Movement, Reactive, Cove
         }
         setDefaultSettings();
     }
+    
 }
